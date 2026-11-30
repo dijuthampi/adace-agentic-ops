@@ -442,3 +442,78 @@ async def test_seller_overview_not_found():
             assert "not found" in response.json()["detail"].lower()
     finally:
         app.dependency_overrides.clear()
+
+
+@pytest.mark.asyncio
+async def test_seller_overview_integer_status_mariadb():
+    """Verify that integer status (1/0) from real MariaDB is safely coerced to 'active'/'inactive' without validation error."""
+    from app.schemas.seller import SellerGuardrailsSchema, CampaignOverviewSchema
+
+    # 1. Direct schema validation
+    g1 = SellerGuardrailsSchema(status=1)
+    assert g1.status == "active"
+    g0 = SellerGuardrailsSchema(status=0)
+    assert g0.status == "inactive"
+    g_str = SellerGuardrailsSchema(status="paused")
+    assert g_str.status == "paused"
+
+    c1 = CampaignOverviewSchema(id=1, state=1, status=1, dnt=1)
+    assert c1.state == "enabled"
+    assert c1.status == "active"
+    assert c1.dnt is True
+
+    c0 = CampaignOverviewSchema(id=2, state=0, status=0, dnt=0)
+    assert c0.state == "paused"
+    assert c0.status == "inactive"
+    assert c0.dnt is False
+
+    # 2. API endpoint integration with integer status seller model
+    seller_int = Seller(
+        id=3,
+        seller_name="MariaDB Production Seller",
+        seller_type="seller",
+        account_id="A3MARIADB",
+        profile_id="PROF_MARIA_003",
+        max_bid_cap=Decimal("30.00"),
+        max_budget_cap=Decimal("1500.00"),
+        neg_key_max_no_orders=5,
+        activated=1,
+        status=1,  # Stored as integer 1 in production MariaDB
+        created_at=datetime.now(),
+        updated_at=datetime.now(),
+    )
+    seller_int.communication = None
+    seller_int.campaigns = [
+        Campaign(
+            id=301,
+            seller_id=3,
+            campaign_name="MARIA-CAMP-1",
+            campaign_str_id="CAMP301",
+            state=1,  # Integer state
+            budget=Decimal("200.00"),
+            status=1,  # Integer status
+        )
+    ]
+    seller_int.campaigns[0].optimizer = None
+    seller_int.campaigns[0].metrics = []
+
+    mock_db = AsyncMock()
+    mock_result = MagicMock()
+    mock_result.scalar_one_or_none.return_value = seller_int
+    mock_db.execute.return_value = mock_result
+
+    app.dependency_overrides[get_adace_db] = lambda: mock_db
+
+    try:
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            response = await client.get("/api/v1/sellers/3/overview")
+            assert response.status_code == 200
+            data = response.json()
+            assert data["seller_id"] == 3
+            assert data["guardrails"]["status"] == "active"
+            assert data["campaigns"][0]["state"] == "enabled"
+            assert data["campaigns"][0]["status"] == "active"
+    finally:
+        app.dependency_overrides.clear()
+

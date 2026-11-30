@@ -3,8 +3,11 @@ from app.schemas.health import HealthResponse, DatabaseStatus
 from app.schemas.seller import (
     SellerOverviewResponse,
     SellerGuardrailsSchema,
+    SellerGuardrailSchema,
     CommunicationSettingsSchema,
     CampaignOverviewSchema,
+    CampaignSchema,
+    CampaignOptimizerSchema,
     CampaignMetricSummarySchema,
 )
 from app.schemas.mcp import (
@@ -34,8 +37,11 @@ __all__ = [
     "DatabaseStatus",
     "SellerOverviewResponse",
     "SellerGuardrailsSchema",
+    "SellerGuardrailSchema",
     "CommunicationSettingsSchema",
     "CampaignOverviewSchema",
+    "CampaignSchema",
+    "CampaignOptimizerSchema",
     "CampaignMetricSummarySchema",
     "MCPToolParameter",
     "MCPToolInfo",

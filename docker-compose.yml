@@ -10,12 +10,12 @@ services:
     volumes:
       - .:/app
     environment:
-      - ADACE_MYSQL_URL=mysql+aiomysql://adace_user:adace_pass@adace_mysql:3306/adace_sandbox
-      - AGENT_PG_URL=postgresql+asyncpg://agent_user:agent_pass@agent_pg:5432/agent_state
-      - AI_PROVIDER=mock
-      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
-      - ENVIRONMENT=development
-      - LOG_LEVEL=INFO
+      - ADACE_MYSQL_URL=${ADACE_MYSQL_URL}
+      - AGENT_PG_URL=${AGENT_PG_URL}
+      - AI_PROVIDER=${AI_PROVIDER}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - ENVIRONMENT=${ENVIRONMENT}
+      - LOG_LEVEL=${LOG_LEVEL}
     depends_on:
       adace_mysql:
         condition: service_healthy

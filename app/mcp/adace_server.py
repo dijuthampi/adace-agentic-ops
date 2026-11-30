@@ -117,6 +117,16 @@ async def get_seller_guardrails(seller_id: int) -> dict:
         increase_budget_option = comm.increase_budget_option if comm else 2
         day_parting_option = comm.day_parting_option if comm else 1
 
+        raw_status = seller.status
+        if raw_status == 1 or raw_status == "1" or raw_status is True:
+            seller_status_str = "active"
+        elif raw_status == 0 or raw_status == "0" or raw_status is False:
+            seller_status_str = "inactive"
+        elif raw_status is None:
+            seller_status_str = "active"
+        else:
+            seller_status_str = str(raw_status)
+
         return {
             "status": "success",
             "found": True,
@@ -129,7 +139,7 @@ async def get_seller_guardrails(seller_id: int) -> dict:
             "max_budget_cap": float(seller.max_budget_cap),
             "neg_key_max_no_orders": seller.neg_key_max_no_orders,
             "activated": bool(seller.activated),
-            "seller_status": seller.status,
+            "seller_status": seller_status_str,
             "day_parting_option": day_parting_option,
             "increase_budget_option": increase_budget_option,
             "requires_hitl_approval": increase_budget_option != 1,
@@ -187,6 +197,16 @@ async def get_campaign_performance(seller_id: int) -> list:
                     "budget_utilization_pct": utilization,
                 }
 
+            raw_state = camp.state
+            if raw_state == 1 or raw_state == "1" or raw_state is True:
+                state_str = "enabled"
+            elif raw_state == 0 or raw_state == "0" or raw_state is False:
+                state_str = "paused"
+            elif raw_state is None:
+                state_str = "enabled"
+            else:
+                state_str = str(raw_state)
+
             results.append({
                 "seller_id": seller_id,
                 "campaign_id": camp.id,
@@ -194,7 +214,7 @@ async def get_campaign_performance(seller_id: int) -> list:
                 "campaign_name": camp.campaign_name,
                 "campaign_type": camp.campaign_type,
                 "targeting_type": camp.targeting_type,
-                "state": camp.state,
+                "state": state_str,
                 "budget": float(camp.budget),
                 "dnt": dnt,
                 "target_acos": target_acos,

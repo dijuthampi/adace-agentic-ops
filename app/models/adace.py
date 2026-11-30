@@ -1,6 +1,6 @@
 from datetime import datetime, date
 from decimal import Decimal
-from typing import List, Optional
+from typing import Any, List, Optional, Union
 from sqlalchemy import (
     String,
     Integer,
@@ -32,7 +32,7 @@ class Seller(AdAceBase):
     max_budget_cap: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False, default=Decimal("2000.00"))
     neg_key_max_no_orders: Mapped[int] = mapped_column(Integer, nullable=False, default=10)
     activated: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
-    status: Mapped[str] = mapped_column(String(50), nullable=False, default="active", index=True)
+    status: Mapped[Any] = mapped_column(String(50), nullable=True, default="active", index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), onupdate=func.now(), nullable=False)
 
@@ -109,10 +109,10 @@ class Campaign(AdAceBase):
     campaign_str_id: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
     campaign_type: Mapped[str] = mapped_column(String(50), nullable=False, default="sp")
     targeting_type: Mapped[str] = mapped_column(String(50), nullable=False, default="manual")
-    state: Mapped[str] = mapped_column(String(50), nullable=False, default="enabled", index=True)
+    state: Mapped[Any] = mapped_column(String(50), nullable=True, default="enabled", index=True)
     budget_type: Mapped[str] = mapped_column(String(50), nullable=False, default="daily")
     budget: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False, default=Decimal("0.00"))
-    status: Mapped[str] = mapped_column(String(50), nullable=False, default="active")
+    status: Mapped[Any] = mapped_column(String(50), nullable=True, default="active")
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), onupdate=func.now(), nullable=False)
 
@@ -176,7 +176,7 @@ class CampaignMetric(AdAceBase):
     campaign_id: Mapped[int] = mapped_column(Integer, ForeignKey("campaigns.id", ondelete="CASCADE"), nullable=False, index=True)
     seller_id: Mapped[int] = mapped_column(Integer, ForeignKey("sellers.id", ondelete="CASCADE"), nullable=False, index=True)
     campaign_str_id: Mapped[str] = mapped_column(String(100), nullable=False)
-    campaign_status: Mapped[str] = mapped_column(String(50), nullable=False, default="enabled")
+    campaign_status: Mapped[Any] = mapped_column(String(50), nullable=True, default="enabled")
     campaign_budget: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False, default=Decimal("0.00"))
     status_date: Mapped[date] = mapped_column(Date, nullable=False, index=True)
     impressions: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
@@ -204,7 +204,7 @@ class KeywordReport(AdAceBase):
     keyword_id: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
     keyword_text: Mapped[str] = mapped_column(String(255), nullable=False)
     match_type: Mapped[str] = mapped_column(String(50), nullable=False)
-    state: Mapped[str] = mapped_column(String(50), nullable=False, default="enabled")
+    state: Mapped[Any] = mapped_column(String(50), nullable=True, default="enabled")
     bid: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False, default=Decimal("0.00"))
     status_date: Mapped[date] = mapped_column(Date, nullable=False, index=True)
     impressions: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
